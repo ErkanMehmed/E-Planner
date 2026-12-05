@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Reviews for {{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>Reviews</h1>
+    <p class="meta mb-0"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></p>
+  </div>
+  {% if can_review %}
+    <a class="btn btn-primary" href="{% url 'reviews:review-create' event.pk %}">Write a review</a>
+  {% endif %}
+</div>
+
+
+{% firstof stats.average stats.avarage as average %}
+{% if stats.total %}
+  <p class="lede">Average rating {{ average|floatformat:1 }} / 5 from {{ stats.total }} review{{ stats.total|pluralize }}.</p>
+{% endif %}
+
+{% for review in object_list %}
+  <article class="review">
+    <div class="review-head">
+      <strong>{{ review.author.username }}</strong>
+      <span class="rating" aria-label="{{ review.rating }} out of 5">{{ review.rating }} / 5</span>
+    </div>
+    <p>{{ review.comment|linebreaksbr }}</p>
+    <p class="meta mb-0">{{ review.created_at|date:"j F Y" }}</p>
+    {% if request.user == review.author %}
+      <p class="row-actions mb-0">
+        <a href="{% url 'reviews:review-edit' review.pk %}">Edit</a>
+        <a class="text-danger" href="{% url 'reviews:review-delete' review.pk %}">Delete</a>
+      </p>
+    {% endif %}
+  </article>
+{% empty %}
+  <p class="empty-state">No reviews yet. Guests who attended can write the first one once the event is over.</p>
+{% endfor %}
+
+{% include 'partials/_pagination.html' %}
+{% endblock %}

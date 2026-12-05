@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Sign in{% endblock %}
+
+{% block content %}
+<div class="panel panel-narrow">
+  <h1>Sign in</h1>
+
+  <form method="post" class="app-form" novalidate>
+    {% csrf_token %}
+    {% include 'partials/_form.html' with form=form %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button type="submit" class="btn btn-primary w-100">Sign in</button>
+  </form>
+
+  <p class="panel-foot">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+</div>
+{% endblock %}

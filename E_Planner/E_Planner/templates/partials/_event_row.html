@@ -1,0 +1,15 @@
+
+<a class="event-row" href="{{ event.get_absolute_url }}">
+  <div class="date-stub" aria-hidden="true">
+    <span class="day">{{ event.starts_at|date:"j" }}</span>
+    <span class="month">{{ event.starts_at|date:"M" }}</span>
+  </div>
+  <div class="event-row-body">
+    <h3>{{ event.title }}</h3>
+    <p class="meta">{{ event.venue.name }}, {{ event.starts_at|date:"D j M, H:i" }}</p>
+    {% if event.guest_count is not None %}
+      <p class="meta">{{ event.guest_count }} of {{ event.max_attendees }} places taken</p>
+    {% endif %}
+    {% if event.status != 'open' %}<span class="badge text-bg-secondary">{{ event.get_status_display }}</span>{% endif %}
+  </div>
+</a>

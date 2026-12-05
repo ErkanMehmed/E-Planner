@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}What's on in E-Planner{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>What&rsquo;s on in E-Planner</h1>
+  <p class="hero-lead">Concerts, workshops and meetups and more in E-Planner. Find one, book your place and show up.</p>
+  <form class="hero-search" action="{% url 'events:list' %}" method="get" role="search">
+    <label class="visually-hidden" for="hero-q">Search events</label>
+    <input id="hero-q" type="search" name="q" placeholder="Search by title or city">
+    <button class="btn btn-primary" type="submit">Search events</button>
+  </form>
+</section>
+
+<section aria-labelledby="coming-up">
+  <div class="section-head">
+    <h2 id="coming-up">Coming up</h2>
+    <a href="{% url 'events:list' %}">See all events</a>
+  </div>
+
+
+  {% for event in upcoming_events %}
+    <a class="event-row" href="{{ event.get_absolute_url }}">
+      <div class="date-stub" aria-hidden="true">
+        <span class="day">{{ event.starts_at|date:"j" }}</span>
+        <span class="month">{{ event.starts_at|date:"M" }}</span>
+      </div>
+      <div class="event-row-body">
+        <h3>{{ event.title }}</h3>
+        <p class="meta">{{ event.venue.name }}, {{ event.starts_at|date:"l, H:i" }}</p>
+      </div>
+    </a>
+  {% empty %}
+    <p class="empty-state">
+      No upcoming events yet.
+      {% if perms.events.add_event %}<a href="{% url 'events:create' %}">Add the first one.</a>{% endif %}
+    </p>
+  {% endfor %}
+</section>
+
+{% if not user.is_authenticated %}
+  <section class="panel mt-5" aria-labelledby="join">
+    <h2 id="join">Hosting or joining?</h2>
+    <p class="lede mb-3">Create an account as an organizer to publish events, or as an attendee to book places and leave reviews.</p>
+    <a class="btn btn-primary" href="{% url 'accounts:register' %}">Create account</a>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}">Sign in</a>
+  </section>
+{% endif %}
+{% endblock %}

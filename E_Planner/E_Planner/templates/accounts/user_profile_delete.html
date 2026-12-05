@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Delete your account{% endblock %}
+
+{% block content %}
+<div class="panel panel-narrow">
+  <h1>Delete your account?</h1>
+  <p>This can&rsquo;t be undone. Your profile, bookings, reviews and the events you organize are deleted with it. Venues you added stay on the site.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Delete my account</button>
+      <a class="btn btn-outline-secondary" href="{% url 'accounts:profile' request.user.profile.pk %}">Keep my account</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

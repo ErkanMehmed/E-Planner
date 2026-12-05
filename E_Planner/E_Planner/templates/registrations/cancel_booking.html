@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Cancel booking{% endblock %}
+
+{% block content %}
+<div class="panel panel-narrow">
+  <h1>Cancel your booking?</h1>
+  <p>You&rsquo;ll give up your place at <strong>{{ object.event.title }}</strong> on {{ object.event.starts_at|date:"j F Y, H:i" }}. Someone else will be able to take it.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Cancel booking</button>
+      <a class="btn btn-outline-secondary" href="{% url 'registrations:my-bookings' %}">Keep booking</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

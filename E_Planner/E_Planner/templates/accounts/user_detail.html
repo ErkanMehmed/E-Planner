@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile.user.username }}{% endblock %}
+
+{% block content %}
+<div class="panel panel-medium">
+  <div class="profile-head">
+    {% if profile.avatar %}
+      <img class="avatar" src="{{ profile.avatar.url }}" alt="Profile picture of {{ profile.user.username }}">
+    {% else %}
+      <div class="avatar avatar-fallback" aria-hidden="true">{{ profile.user.username|slice:":1"|upper }}</div>
+    {% endif %}
+    <div>
+      <h1>{{ profile.full_name|default:profile.user.username }}</h1>
+      {% if profile.nickname %}<p class="meta mb-0">Goes by {{ profile.nickname }}</p>{% endif %}
+    </div>
+  </div>
+
+  <dl class="facts">
+    <dt>Username</dt><dd>{{ profile.user.username }}</dd>
+    {% if profile.city %}<dt>City</dt><dd>{{ profile.city }}</dd>{% endif %}
+    {% if profile.age %}<dt>Age</dt><dd>{{ profile.age }}</dd>{% endif %}
+    <dt>Member since</dt><dd>{{ profile.created_at|date:"j F Y" }}</dd>
+
+
+    {% if request.user == profile.user %}
+      <dt>Email</dt><dd>{{ profile.user.email }}</dd>
+      {% if profile.phone_number %}<dt>Phone</dt><dd>{{ profile.phone_number }}</dd>{% endif %}
+      {% if profile.birth_date %}<dt>Birth date</dt><dd>{{ profile.birth_date|date:"j F Y" }}</dd>{% endif %}
+    {% endif %}
+  </dl>
+
+  {% if request.user == profile.user %}
+    <div class="form-actions">
+      <a class="btn btn-primary" href="{% url 'accounts:profile-edit' profile.pk %}">Edit profile</a>
+      <a class="btn btn-outline-danger" href="{% url 'accounts:profile-delete' %}">Delete account</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

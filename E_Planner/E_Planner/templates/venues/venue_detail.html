@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ object.name }}{% endblock %}
+
+{% block content %}
+{% with venue=object %}
+<div class="panel mb-4">
+  {% if venue.image %}<img class="cover mb-3" src="{{ venue.image.url }}" alt="{{ venue.name }}">{% endif %}
+  <h1>{{ venue.name }}</h1>
+  <dl class="facts mb-3">
+    <dt>Address</dt><dd>{{ venue.address }}, {{ venue.city }}</dd>
+    <dt>Capacity</dt><dd>Up to {{ venue.capacity }} people</dd>
+    <dt>Added by</dt><dd>{{ venue.created_by.username|default:"a former member" }}</dd>
+  </dl>
+  {{ venue.description|linebreaks }}
+
+  {% if is_owner %}
+    <div class="form-actions">
+      <a class="btn btn-primary" href="{% url 'venues:edit' venue.pk %}">Edit venue</a>
+      <a class="btn btn-outline-danger" href="{% url 'venues:delete' venue.pk %}">Delete venue</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="section-head"><h2>Events at this venue</h2></div>
+{% for event in venue.events.all %}
+  {% include 'partials/_event_row.html' with event=event %}
+{% empty %}
+  <p class="empty-state">No events here yet.</p>
+{% endfor %}
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+  <article>
+    {% if event.image %}<img class="cover mb-3" src="{{ event.image.url }}" alt="{{ event.title }}">{% endif %}
+    <h1>{{ event.title }}</h1>
+    <p class="meta mb-3">
+      {% for category in event.categories.all %}<span class="badge text-bg-light border">{{ category.name }}</span> {% endfor %}
+    </p>
+    {{ event.description|linebreaks }}
+
+    <h2 class="mt-4">Where</h2>
+    <p>
+      <a href="{{ event.venue.get_absolute_url }}">{{ event.venue.name }}</a><br>
+      {{ event.venue.address }}, {{ event.venue.city }}
+    </p>
+    <p>Organized by {{ event.organizer.username }}</p>
+  </article>
+
+  <aside class="panel detail-aside">
+    <dl class="facts mb-3">
+      <dt>Date</dt><dd>{{ event.starts_at|date:"l, j F Y" }}</dd>
+      <dt>Time</dt><dd>{{ event.starts_at|date:"H:i" }} to {{ event.ends_at|date:"H:i" }}</dd>
+      <dt>Status</dt><dd>{{ event.get_status_display }}</dd>
+      <dt>Places</dt><dd>{{ spots_left }} left of {{ event.max_attendees }}</dd>
+    </dl>
+
+    {% if is_owner %}
+      <div class="d-grid gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'registrations:guests' event.pk %}">See who is coming</a>
+        <a class="btn btn-primary" href="{% url 'events:edit' event.pk %}">Edit event</a>
+        <a class="btn btn-outline-danger" href="{% url 'events:delete' event.pk %}">Delete event</a>
+      </div>
+    {% elif is_booked %}
+      <p class="mb-2"><strong>You&rsquo;re booked.</strong></p>
+      <a class="btn btn-outline-secondary w-100" href="{% url 'registrations:my-bookings' %}">Manage your booking</a>
+    {% elif user.is_authenticated %}
+      {% if spots_left > 0 %}
+        <form method="post" action="{% url 'events:book' event.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary w-100">Book a place</button>
+        </form>
+      {% else %}
+        <p class="mb-0"><strong>This event is full.</strong></p>
+      {% endif %}
+    {% else %}
+      <a class="btn btn-primary w-100" href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in to book</a>
+    {% endif %}
+
+    <hr>
+    <a href="{% url 'reviews:event-reviews' event.pk %}">Read reviews</a>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Venues{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <h1>Venues</h1>
+  {% if perms.venues.add_venue %}<a class="btn btn-primary" href="{% url 'venues:create' %}">Add venue</a>{% endif %}
+</div>
+
+<form class="filter-bar app-form" method="get" role="search">
+  <div class="field">
+    <label class="field-label" for="q">Search by name or city</label>
+    <input id="q" type="search" name="q" value="{{ request.GET.q }}">
+  </div>
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+{% for venue in object_list %}
+  <a class="event-row" href="{{ venue.get_absolute_url }}">
+    {% if venue.image %}<img class="row-thumb" src="{{ venue.image.url }}" alt="">{% endif %}
+    <div class="event-row-body">
+      <h3>{{ venue.name }}</h3>
+      <p class="meta">{{ venue.address }}, {{ venue.city }}</p>
+      <p class="meta">Holds up to {{ venue.capacity }} people</p>
+    </div>
+  </a>
+{% empty %}
+  <p class="empty-state">No venues match your search.</p>
+{% endfor %}
+
+{% include 'partials/_pagination.html' %}
+{% endblock %}

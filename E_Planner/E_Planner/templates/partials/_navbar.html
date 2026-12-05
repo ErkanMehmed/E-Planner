@@ -1,0 +1,62 @@
+
+{% with ns=request.resolver_match.namespace %}
+<nav class="navbar navbar-expand-lg site-nav" aria-label="Main">
+  <div class="container site-container">
+    <a class="navbar-brand" href="{% url 'home' %}">E-Planner Events</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteNav"
+            aria-controls="siteNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="siteNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link{% if ns == 'events' %} active{% endif %}" href="{% url 'events:list' %}">Events</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link{% if ns == 'venues' %} active{% endif %}" href="{% url 'venues:list' %}">Venues</a>
+        </li>
+        {% if user.is_authenticated %}
+          {% if perms.events.add_event %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'events:my-events' %}">My events</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'events:create' %}">Add event</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link{% if ns == 'registrations' %} active{% endif %}" href="{% url 'registrations:my-bookings' %}">My bookings</a></li>
+          {% endif %}
+          {% if perms.venues.add_venue %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'venues:create' %}">Add venue</a></li>
+          {% endif %}
+        {% endif %}
+      </ul>
+
+      <ul class="navbar-nav ms-lg-auto align-items-lg-center">
+        {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              {{ user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% with profile=user.profile %}
+                {% if profile %}
+                  <li><a class="dropdown-item" href="{% url 'accounts:profile' profile.pk %}">Your profile</a></li>
+                  <li><a class="dropdown-item" href="{% url 'accounts:profile-edit' profile.pk %}">Edit profile</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                {% endif %}
+              {% endwith %}
+              <li>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item">Sign out</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Sign in</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Create account</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endwith %}

@@ -63,6 +63,11 @@ class Event(models.Model):
             event.bookings.create(guest=guest)
             return True
 
+    def can_be_reviewed_by(self, user):
+        if not user.is_authenticated:
+            return False
+        return (self.ends_at <= timezone.now() and self.organizer_id != user.id and self.bookings.filter(guest=user).exists() and not self.reviews.filter(author=user).exists())
+
     def clean(self):
         errors = {}
         if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:

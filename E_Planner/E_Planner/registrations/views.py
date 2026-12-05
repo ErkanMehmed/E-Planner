@@ -3,7 +3,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
 from django.utils import timezone
-from django.views.generic import ListView, DetailView
+from django.views.generic import ListView, DeleteView
 from registrations.models import Booking
 from common.mixins import OwnerRequiredMixin
 from events.models import Event
@@ -25,17 +25,17 @@ class MyBookingView(LoginRequiredMixin, ListView):
         context['when'] = 'past' if self.request.GET.get('when') == 'past' else 'upcoming'
         return context
 
-class CancelBookingView(LoginRequiredMixin, OwnerRequiredMixin, DetailView):
+class CancelBookingView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
     model = Booking
     owner_field = 'guest'
     template_name = 'registrations/cancel_booking.html'
-    success_url = reverse_lazy('bookings:my-bookings')
+    success_url = reverse_lazy('registrations:my-bookings')
 
     def form_valid(self, form):
         if self.object.event.starts_at <= timezone.now():
             messages.error(self.request, 'You cannot cancel this booking that has already started')
             return redirect(self.success_url)
-        messages.success(self.request, 'You booking was cancelled')
+        messages.success(self.request, 'Your booking was cancelled')
         return super().form_valid(form)
 
 class EventGuestsView(LoginRequiredMixin, UserPassesTestMixin, ListView):

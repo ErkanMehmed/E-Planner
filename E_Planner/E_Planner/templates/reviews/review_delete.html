@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Delete your review{% endblock %}
+
+{% block content %}
+<div class="panel panel-narrow">
+  <h1>Delete your review?</h1>
+  <p>Your {{ object.rating }} / 5 review of <strong>{{ object.event.title }}</strong> will be removed. You can write a new one afterwards.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Delete review</button>
+      <a class="btn btn-outline-secondary" href="{% url 'reviews:event-reviews' object.event_id %}">Keep review</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

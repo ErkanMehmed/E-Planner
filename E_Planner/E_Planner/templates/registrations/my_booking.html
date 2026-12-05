@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}My bookings{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <h1>My bookings</h1>
+  <nav aria-label="Booking period">
+    <a href="?when=upcoming"{% if when == 'upcoming' %} class="fw-bold" aria-current="page"{% endif %}>Upcoming</a>
+    &nbsp;&nbsp;
+    <a href="?when=past"{% if when == 'past' %} class="fw-bold" aria-current="page"{% endif %}>Past</a>
+  </nav>
+</div>
+
+{% for booking in object_list %}
+  <div class="event-row">
+    <div class="date-stub" aria-hidden="true">
+      <span class="day">{{ booking.event.starts_at|date:"j" }}</span>
+      <span class="month">{{ booking.event.starts_at|date:"M" }}</span>
+    </div>
+    <div class="event-row-body flex-grow-1">
+      <h3><a href="{{ booking.event.get_absolute_url }}">{{ booking.event.title }}</a></h3>
+      <p class="meta">{{ booking.event.venue.name }}, {{ booking.event.starts_at|date:"D j M, H:i" }}</p>
+      <p class="row-actions">
+        {% if when == 'past' %}
+          <a href="{% url 'reviews:review-create' booking.event.pk %}">Write a review</a>
+          <a href="{% url 'reviews:event-reviews' booking.event.pk %}">Read reviews</a>
+        {% else %}
+          <a class="text-danger" href="{% url 'registrations:cancel' booking.pk %}">Cancel booking</a>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+{% empty %}
+  <p class="empty-state">
+    {% if when == 'past' %}You haven&rsquo;t attended any events yet.{% else %}You have no upcoming bookings. <a href="{% url 'events:list' %}">Find an event.</a>{% endif %}
+  </p>
+{% endfor %}
+
+{% include 'partials/_pagination.html' %}
+{% endblock %}

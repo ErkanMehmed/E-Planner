@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Attendees for {{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>Attendees</h1>
+    <p class="meta mb-0"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a>, {{ page_obj.paginator.count }} of {{ event.max_attendees }} places taken</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'events:my-events' %}">Back to my events</a>
+</div>
+
+{% if object_list %}
+  <div class="table-responsive panel p-0">
+    <table class="table mb-0">
+      <thead><tr><th scope="col">Name</th><th scope="col">Booked on</th></tr></thead>
+      <tbody>
+        {% for booking in object_list %}
+          <tr>
+            <td>{{ booking.guest.get_full_name|default:booking.guest.username }}</td>
+            <td>{{ booking.booked_at|date:"j M Y, H:i" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="empty-state">Nobody has booked yet.</p>
+{% endif %}
+
+{% include 'partials/_pagination.html' %}
+{% endblock %}

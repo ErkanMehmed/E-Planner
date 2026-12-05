@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ object.title }}{% endblock %}
+
+{% block content %}
+<div class="panel panel-narrow">
+  <h1>Delete this event?</h1>
+  <p><strong>{{ object.title }}</strong> on {{ object.starts_at|date:"j F Y" }} will be removed, together with its bookings and reviews.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Delete event</button>
+      <a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}">Keep event</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

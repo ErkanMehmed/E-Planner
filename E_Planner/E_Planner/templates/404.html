@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="panel panel-medium">
+  <h1>We can&rsquo;t find that page</h1>
+  <p class="lede">The link may be old, or the event may have been removed.</p>
+  <a class="btn btn-primary" href="{% url 'events:list' %}">Browse events</a>
+  <a class="btn btn-outline-secondary" href="{% url 'home' %}">Go to the home page</a>
+</div>
+{% endblock %}

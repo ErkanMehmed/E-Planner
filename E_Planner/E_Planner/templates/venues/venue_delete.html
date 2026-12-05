@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ object.name }}{% endblock %}
+
+{% block content %}
+<div class="panel panel-narrow">
+  <h1>Delete this venue?</h1>
+  <p><strong>{{ object.name }}</strong>, {{ object.address }}, will be removed. A venue that still has events can&rsquo;t be deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Delete venue</button>
+      <a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}">Keep venue</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

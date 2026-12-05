@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Edit your profile{% endblock %}
+
+{% block content %}
+<div class="panel panel-medium">
+  <h1>Edit your profile</h1>
+
+  <form method="post" enctype="multipart/form-data" class="app-form" novalidate>
+    {% csrf_token %}
+
+    <h2 class="form-section">Your name</h2>
+    {% include 'partials/_form.html' with form=name_form %}
+
+    <h2 class="form-section">Profile details</h2>
+    {% include 'partials/_form.html' with form=form %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save changes</button>
+      <a class="btn btn-outline-secondary" href="{% url 'accounts:profile' object.pk %}">Cancel</a>
+    </div>
+  </form>
+
+  <p class="panel-foot">Leaving for good? <a class="text-danger" href="{% url 'accounts:profile-delete' %}">Delete your account</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}My events{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <h1>My events</h1>
+  <a class="btn btn-primary" href="{% url 'events:create' %}">Add event</a>
+</div>
+
+{% for event in object_list %}
+  <div class="event-row">
+    <div class="date-stub" aria-hidden="true">
+      <span class="day">{{ event.starts_at|date:"j" }}</span>
+      <span class="month">{{ event.starts_at|date:"M" }}</span>
+    </div>
+    <div class="event-row-body flex-grow-1">
+      <h3><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></h3>
+      <p class="meta">{{ event.venue.name }}, {{ event.starts_at|date:"D j M, H:i" }}</p>
+      <span class="badge text-bg-secondary">{{ event.get_status_display }}</span>
+      <p class="row-actions">
+        <a href="{% url 'registrations:guests' event.pk %}">Attendees</a>
+        <a href="{% url 'events:edit' event.pk %}">Edit</a>
+        <a class="text-danger" href="{% url 'events:delete' event.pk %}">Delete</a>
+      </p>
+    </div>
+  </div>
+{% empty %}
+  <p class="empty-state">You haven&rsquo;t organized any events yet. <a href="{% url 'events:create' %}">Add your first one.</a></p>
+{% endfor %}
+{% endblock %}
