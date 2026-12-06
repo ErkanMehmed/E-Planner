@@ -2,19 +2,29 @@
 {% block title %}{% if object %}Edit your review{% else %}Write a review{% endif %}{% endblock %}
 
 {% block content %}
-{% with ev=event|default:object.event %}
+{% if object %}
+  {% url 'reviews:event-reviews' object.event_id as back_url %}
+{% else %}
+  {% url 'reviews:event-reviews' event.pk as back_url %}
+{% endif %}
+
 <div class="panel panel-medium">
   <h1>{% if object %}Edit your review{% else %}Write a review{% endif %}</h1>
-  <p class="lede">{{ ev.title }}, {{ ev.starts_at|date:"j F Y" }}</p>
+  <p class="lede">
+    {% if object %}
+      {{ object.event.title }}, {{ object.event.starts_at|date:"j F Y" }}
+    {% else %}
+      {{ event.title }}, {{ event.starts_at|date:"j F Y" }}
+    {% endif %}
+  </p>
 
   <form method="post" class="app-form" novalidate>
     {% csrf_token %}
     {% include 'partials/_form.html' with form=form %}
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">{% if object %}Save changes{% else %}Publish review{% endif %}</button>
-      <a class="btn btn-outline-secondary" href="{% url 'reviews:event-reviews' ev.pk %}">Cancel</a>
+      <a class="btn btn-outline-secondary" href="{{ back_url }}">Cancel</a>
     </div>
   </form>
 </div>
-{% endwith %}
 {% endblock %}

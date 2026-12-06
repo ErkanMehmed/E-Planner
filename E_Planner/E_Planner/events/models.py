@@ -38,7 +38,7 @@ class Event(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
     venue = models.ForeignKey('venues.Venue', on_delete=models.PROTECT, related_name='events')
     organizer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='organized_events')
-    categories = models.ManyToManyField('Category', related_name='events')
+    categories = models.ManyToManyField('Category', related_name='events', blank=True)
     attendees = models.ManyToManyField(settings.AUTH_USER_MODEL, through='registrations.Booking', related_name='joined_events')
     image = models.ImageField(upload_to=unique_upload_path, blank=True, validators=[validate_image_size])
     description = models.TextField()
@@ -60,7 +60,10 @@ class Event(models.Model):
                 return False
             if event.bookings.count() >= event.max_attendees:
                 raise NotBookable('This event is full')
-            event.bookings.create(guest=guest)
+
+            booking = event.bookings.create(guest=guest)
+            from events.tasks import send_booking_confirmation
+            transaction.on_commit(lambda: send_booking_confirmation.delay(booking.pk), robust=True)
             return True
 
     def can_be_reviewed_by(self, user):

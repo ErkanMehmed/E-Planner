@@ -1,3 +1,8 @@
-from django.test import TestCase
+from django.template import Context, Template
+from django.test import SimpleTestCase
 
-# Create your tests here.
+
+class TemplateTagsTests(SimpleTestCase):
+    def test_starts(self):
+        out = Template('{% load common_tags %}{{ 4|stars }}').render(Context())
+        self.assertEqual(out, '★★★★☆')
